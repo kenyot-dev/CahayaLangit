@@ -1,0 +1,9 @@
+node_modules/
+engine/node_modules/
+out/
+chunks/
+audio/
+*.mp4
+*.wav
+*.webm
+.DS_Store
