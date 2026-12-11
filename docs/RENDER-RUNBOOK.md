@@ -2,7 +2,7 @@
 
 ## One-time setup
 
-1. Upload the original ZIP as `Stick3D-Pack-v22.zip` in the repository root.
+1. Upload the original ZIP as `stick3dpack-v22.zip` in the repository root.
 2. Confirm the archive contains `Stick3D-Pack/engine/package-lock.json`, `Stick3D-Pack/tools/ci/prepare_audio.sh`, and `Stick3D-Pack/.github/workflows/render.yml`.
 3. Commit the archive to the default branch.
 
