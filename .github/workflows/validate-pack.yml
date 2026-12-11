@@ -1,0 +1,42 @@
+name: Validate Stick3D Pack v22
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "stick3dpack-v22.zip"
+      - ".github/workflows/validate-pack.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Extract, install and bundle compositions
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and extract source pack
+        run: |
+          set -euo pipefail
+          test -s stick3dpack-v22.zip
+          unzip -q stick3dpack-v22.zip
+          test -d Stick3D-Pack/engine
+          test -f Stick3D-Pack/engine/package-lock.json
+          test -f Stick3D-Pack/engine/src/index.ts
+          test -f Stick3D-Pack/engine/src/Root.tsx
+          test -f Stick3D-Pack/engine/src/videos/SeriSheet.tsx
+          echo "Pack ZIP valid; engine and QC composition found."
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: Stick3D-Pack/engine/package-lock.json
+      - name: Install dependencies
+        working-directory: Stick3D-Pack/engine
+        run: npm ci --no-audit --no-fund
+      - name: Bundle and enumerate Remotion compositions
+        working-directory: Stick3D-Pack/engine
+        run: npx remotion compositions src/index.ts --log=error
