@@ -10,7 +10,7 @@ Repository ini disiapkan untuk menjalankan rendering melalui GitHub Actions. Eng
 
 Unggah file `stick3dpack-v22.zip` dari percakapan ini ke root repository dengan nama persis:
 
-`Stick3D-Pack-v22.zip`
+`stick3dpack-v22.zip`
 
 ZIP tersebut harus berisi folder tingkat atas `Stick3D-Pack/` seperti arsip asli. Workflow akan mengekstraknya saat job berjalan, tanpa mengubah struktur ZIP sumber.
 
