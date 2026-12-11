@@ -31,11 +31,11 @@ jobs:
       - name: Extract Stick3D Pack v22
         run: |
           set -euo pipefail
-          test -f Stick3D-Pack-v22.zip || {
-            echo "::error title=Pack belum diunggah::Unggah Stick3D-Pack-v22.zip ke root repository."
+          test -f stick3dpack-v22.zip || {
+            echo "::error title=Pack belum diunggah::Unggah stick3dpack-v22.zip ke root repository."
             exit 1
           }
-          unzip -q Stick3D-Pack-v22.zip
+          unzip -q stick3dpack-v22.zip
           test -d Stick3D-Pack
           rsync -a Stick3D-Pack/ ./
           rm -rf Stick3D-Pack
@@ -79,11 +79,11 @@ jobs:
       - name: Extract Stick3D Pack v22
         run: |
           set -euo pipefail
-          test -f Stick3D-Pack-v22.zip || {
-            echo "::error title=Pack belum diunggah::Unggah Stick3D-Pack-v22.zip ke root repository."
+          test -f stick3dpack-v22.zip || {
+            echo "::error title=Pack belum diunggah::Unggah stick3dpack-v22.zip ke root repository."
             exit 1
           }
-          unzip -q Stick3D-Pack-v22.zip
+          unzip -q stick3dpack-v22.zip
           test -d Stick3D-Pack
           rsync -a Stick3D-Pack/ ./
           rm -rf Stick3D-Pack
@@ -147,8 +147,8 @@ jobs:
       - name: Extract Stick3D Pack v22
         run: |
           set -euo pipefail
-          test -f Stick3D-Pack-v22.zip
-          unzip -q Stick3D-Pack-v22.zip
+          test -f stick3dpack-v22.zip
+          unzip -q stick3dpack-v22.zip
           test -d Stick3D-Pack
           rsync -a Stick3D-Pack/ ./
           rm -rf Stick3D-Pack
