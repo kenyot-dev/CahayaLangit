@@ -24,6 +24,8 @@ jobs:
     name: Prepare audio
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      VIDEO: ${{ inputs.video }}
     steps:
       - uses: actions/checkout@v4
       - name: Extract Stick3D Pack v22
@@ -44,12 +46,15 @@ jobs:
       - name: Validate video inputs
         run: |
           set -euo pipefail
-          V="02-videos/${{ inputs.video }}"
+          case "$VIDEO" in
+            ""|.*|*..*|*/*|*\\*) echo "::error::Nama folder video tidak valid"; exit 1 ;;
+          esac
+          V="02-videos/$VIDEO"
           test -f "$V/voice.mp3"
           test -f "$V/words.json"
           test -f "$V/script.json"
       - name: Mix voice, BGM and SFX
-        run: bash tools/ci/prepare_audio.sh "${{ inputs.video }}" out/audio
+        run: bash tools/ci/prepare_audio.sh "$VIDEO" out/audio
       - uses: actions/upload-artifact@v4
         with:
           name: audio
@@ -65,6 +70,10 @@ jobs:
       fail-fast: false
       matrix:
         chunk: [0, 1, 2, 3]
+    env:
+      VIDEO: ${{ inputs.video }}
+      COMP: ${{ inputs.comp }}
+      CHUNK: ${{ matrix.chunk }}
     steps:
       - uses: actions/checkout@v4
       - name: Extract Stick3D Pack v22
@@ -94,8 +103,20 @@ jobs:
       - name: Install Node dependencies
         working-directory: engine
         run: npm ci --no-audit --no-fund
-      - name: Stage selected video inputs
-        run: bash tools/ci/stage_inputs.sh "${{ inputs.video }}"
+      - name: Validate composition and stage inputs
+        run: |
+          set -euo pipefail
+          case "$VIDEO" in
+            ""|.*|*..*|*/*|*\\*) echo "::error::Nama folder video tidak valid"; exit 1 ;;
+          esac
+          case "$COMP" in
+            ""|*[!A-Za-z0-9_-]*) echo "::error::Composition ID tidak valid"; exit 1 ;;
+          esac
+          test -f "engine/src/videos/$COMP.tsx" || {
+            echo "::error::Composition file engine/src/videos/$COMP.tsx tidak ditemukan"
+            exit 1
+          }
+          bash tools/ci/stage_inputs.sh "$VIDEO"
       - name: Render frame range for chunk
         working-directory: engine
         env:
@@ -103,9 +124,8 @@ jobs:
           CONCURRENCY: "2"
         run: |
           node scripts/render_chunk.mjs \
-            "${{ inputs.comp }}" \
-            "${{ matrix.chunk }}" 4 \
-            "../out/chunks/chunk-${{ matrix.chunk }}.mp4"
+            "$COMP" "$CHUNK" 4 \
+            "../out/chunks/chunk-$CHUNK.mp4"
       - uses: actions/upload-artifact@v4
         with:
           name: chunk-${{ matrix.chunk }}
@@ -120,6 +140,8 @@ jobs:
     needs: [prepare, render]
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      VIDEO: ${{ inputs.video }}
     steps:
       - uses: actions/checkout@v4
       - name: Extract Stick3D Pack v22
@@ -144,7 +166,7 @@ jobs:
           name: audio
           path: audio
       - name: Assemble MP4 and audio
-        run: bash tools/ci/assemble.sh "${{ inputs.video }}" chunks audio/mix.wav out
+        run: bash tools/ci/assemble.sh "$VIDEO" chunks audio/mix.wav out
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ inputs.video }}-final
